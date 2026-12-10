@@ -924,7 +924,6 @@
       reader.readAsDataURL(file);
     }
 
-    // აგზავნის და ინახავს მხოლოდ ამ ერთ კერძს (არ ეხება დანარჩენ მენიუს)
     async function saveOnlyThisDish(dishId) {
       if (!scriptUrl) {
         alert('ჯერ მიუთითეთ Google Apps Script URL!');
@@ -976,7 +975,6 @@
             throw new Error(data.message || 'ფოტო ვერ აიტვირთა');
           }
         } else {
-          // მხოლოდ ტექსტის/ფასის შენახვა ამ ერთი კერძისთვის
           const res = await fetch(scriptUrl, {
             method: 'POST',
             body: JSON.stringify({
