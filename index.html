@@ -41,7 +41,6 @@
     h1, h2, h3, .font-serif-geo {
       font-family: 'Noto Serif Georgian', serif;
     }
-    /* Hide number input arrows */
     input[type=number]::-webkit-inner-spin-button,
     input[type=number]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -102,16 +101,12 @@
       <p class="max-w-2xl mx-auto text-stone-400 text-base sm:text-lg leading-relaxed mb-8">
         შეარჩიეთ სასურველი კერძები წინასწარ მიმტანის მოსვლამდე — შეკვეთა და ჯამური ღირებულება ავტომატურად დაითვლება.
       </p>
-      <div id="syncStatusBanner" class="hidden max-w-md mx-auto mb-6 text-xs text-stone-400 bg-espresso/80 border border-stone-800 rounded-full py-1.5 px-4">
-        მენიუ სინქრონიზებულია
-      </div>
     </div>
   </section>
 
   <!-- Search & Categories Bar -->
   <section class="sticky top-20 z-30 bg-espresso/95 backdrop-blur-md border-b border-stone-800/80 py-4">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-      <!-- Search Input -->
       <div class="relative max-w-md mx-auto sm:mx-0">
         <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
         <input
@@ -123,18 +118,13 @@
         />
       </div>
 
-      <!-- Category Tabs -->
-      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1">
-        <!-- Categories injected by JS -->
-      </div>
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1"></div>
     </div>
   </section>
 
   <!-- Menu Grid -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 pb-32">
-    <div id="menuContainer" class="space-y-12">
-      <!-- Menu sections injected by JS -->
-    </div>
+    <div id="menuContainer" class="space-y-12"></div>
   </main>
 
   <!-- Floating Bottom Cart Bar -->
@@ -160,7 +150,6 @@
   <div id="cartModal" class="fixed inset-0 z-50 hidden">
     <div class="absolute inset-0 bg-black/75 backdrop-blur-sm" onclick="closeCart()"></div>
     <div class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-espresso border-l border-stone-800 flex flex-col shadow-2xl">
-      <!-- Drawer Header -->
       <div class="p-5 border-b border-stone-800 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <i data-lucide="utensils" class="w-5 h-5 text-amber-400"></i>
@@ -171,12 +160,8 @@
         </button>
       </div>
 
-      <!-- Cart Items -->
-      <div id="cartItemsList" class="flex-1 overflow-y-auto p-5 space-y-3">
-        <!-- Items injected by JS -->
-      </div>
+      <div id="cartItemsList" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
 
-      <!-- Cart Footer -->
       <div id="cartFooter" class="p-5 border-t border-stone-800 bg-obsidian/90 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -272,7 +257,6 @@
     <div class="absolute inset-0 bg-black/85 backdrop-blur-sm" onclick="closeAdminModal()"></div>
     <div class="relative bg-espresso border border-stone-700 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       
-      <!-- Admin Header -->
       <div class="p-5 border-b border-stone-800 flex items-center justify-between bg-obsidian">
         <div class="flex items-center gap-2.5">
           <i data-lucide="shield-check" class="w-5 h-5 text-amber-400"></i>
@@ -283,7 +267,6 @@
         </button>
       </div>
 
-      <!-- PIN Login View -->
       <div id="adminLoginView" class="p-8 text-center max-w-sm mx-auto space-y-4">
         <div class="w-12 h-12 rounded-full bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto">
           <i data-lucide="key-round" class="w-6 h-6"></i>
@@ -296,9 +279,7 @@
         </button>
       </div>
 
-      <!-- Admin Dashboard View -->
       <div id="adminDashboardView" class="hidden flex-1 flex flex-col overflow-hidden">
-        <!-- Sync Controls -->
         <div class="p-4 sm:p-5 bg-obsidian/60 border-b border-stone-800 space-y-3">
           <div class="flex flex-col sm:flex-row gap-2.5">
             <input type="text" id="appsScriptUrlInput" placeholder="Google Apps Script Web App URL..." class="flex-1 bg-obsidian border border-stone-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-xs text-stone-200 outline-none" />
@@ -323,7 +304,6 @@
           </div>
         </div>
 
-        <!-- Filter in Admin -->
         <div class="px-5 py-3 border-b border-stone-800 flex flex-col sm:flex-row gap-2.5 bg-espresso">
           <input type="text" id="adminSearchInput" oninput="renderAdminList()" placeholder="კერძის ძიება რედაქტირებისთვის..." class="flex-1 bg-obsidian border border-stone-700 rounded-lg px-3 py-1.5 text-xs text-stone-100 outline-none" />
           <select id="adminCategoryFilter" onchange="renderAdminList()" class="bg-obsidian border border-stone-700 rounded-lg px-3 py-1.5 text-xs text-stone-100 outline-none">
@@ -331,17 +311,13 @@
           </select>
         </div>
 
-        <!-- Editable Items List -->
-        <div id="adminItemsContainer" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
-          <!-- Admin dish rows injected by JS -->
-        </div>
+        <div id="adminItemsContainer" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3"></div>
       </div>
 
     </div>
   </div>
 
   <script>
-    // ჩაშენებული Google Apps Script URL და ადმინისტრატორის პაროლი
     const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzkAPr9Sq2iOQM8aQ-BHwA8_7I_3wD4L_tTfvgL5KKLYRvTIab00e4sMtH1iuz0RiMcaQ/exec';
     const ADMIN_PIN = '2026';
 
@@ -357,7 +333,6 @@
     ];
 
     const DEFAULT_MENU = [
-      // ცივი კერძები (18)
       { id: 'c1', category: 'ცივი კერძები', name: 'კ/პ სალათი', price: 10, description: 'ახალი კიტრისა და პომიდვრის სალათი მწვანილით', image: '' },
       { id: 'c2', category: 'ცივი კერძები', name: 'კ/პ სალათი ნიგვზით', price: 13, description: 'კიტრი-პომიდვრის სალათი გატარებული ნიგვზითა და სუნელებით', image: '' },
       { id: 'c3', category: 'ცივი კერძები', name: 'ქათმის სალათი', price: 11, description: 'მოხარშული ქათმის ფილეს სალათი ბოსტნეულით', image: '' },
@@ -377,7 +352,6 @@
       { id: 'c17', category: 'ცივი კერძები', name: 'ბერძნული', price: 20, description: 'ახალი ბოსტნეული, ფეტა ყველი, ზეთისხილი და ზეითუნის ზეთი', image: '' },
       { id: 'c18', category: 'ცივი კერძები', name: 'კალმახი მაყვალზე', price: 6, description: 'კალმახი არომატულ მაყვლის სოუსში (100 გრ.)', image: '' },
 
-      // ცხელი კერძები (27)
       { id: 'h1', category: 'ცხელი კერძები', name: 'ჩაშუშული', price: 16, description: 'ნელი ცეცხლზე მომზადებული საქონლის ხორცი პომიდვრითა და მწვანილით', image: '' },
       { id: 'h2', category: 'ცხელი კერძები', name: 'წიწილი შემწვარი (ფერმის)', price: 28, description: 'კეცზე შებრაწული ფერმის წიწილი', image: '' },
       { id: 'h3', category: 'ცხელი კერძები', name: 'წიწილი შემწვარი (სოფლის)', price: 35, description: 'ნატურალური სოფლის წიწილი ხრაშუნა კანით', image: '' },
@@ -406,18 +380,15 @@
       { id: 'h26', category: 'ცხელი კერძები', name: 'ჭვიშტარი', price: 8, description: 'ყველით გამომცხვარი ხრაშუნა ჭვიშტარი', image: '' },
       { id: 'h27', category: 'ცხელი კერძები', name: 'ელარჯი', price: 18, description: 'წელვადი მეგრული ელარჯი უხვი სულგუნით', image: '' },
 
-      // წვნიანი კერძები (3)
       { id: 's1', category: 'წვნიანი კერძები', name: 'სუპ-ხარჩო', price: 14, description: 'საქონლის ხორცის ტრადიციული სუპ-ხარჩო ბრინჯითა და მწვანილით', image: '' },
       { id: 's2', category: 'წვნიანი კერძები', name: 'ოსტრი', price: 15, description: 'ცხარე და არომატული საქონლის ხორცის წვნიანი', image: '' },
       { id: 's3', category: 'წვნიანი კერძები', name: 'ხბოს ჩაქაფული', price: 16, description: 'ახალი ტარხუნითა და ტყემლით მომზადებული ხბოს ჩაქაფული', image: '' },
 
-      // სანებლები (4)
       { id: 'sc1', category: 'სანებლები', name: 'სანებელი ტყემლის', price: 4, description: 'სახლის ტრადიციული ტყემლის საწებელი', image: '' },
       { id: 'sc2', category: 'სანებლები', name: 'სანებელი პომიდვრის', price: 5, description: 'პომიდვრის ცოცხალი საწებელი მწვანილითა და ნივრით', image: '' },
       { id: 'sc3', category: 'სანებლები', name: 'მაიონეზი', price: 4, description: 'კლასიკური მაიონეზის სოუსი', image: '' },
       { id: 'sc4', category: 'სანებლები', name: 'მდოგვი', price: 3, description: 'ცხარე მდოგვის სოუსი', image: '' },
 
-      // ცომეული (9)
       { id: 'b1', category: 'ცომეული', name: 'კუბდარი', price: 14, description: 'სვანური კუბდარი დაკეპილი ხორცითა და სუნელებით', image: '' },
       { id: 'b2', category: 'ცომეული', name: 'ხაჭაპური იმერული', price: 18, description: 'ტრადიციული იმერული ხაჭაპური ჭყინტი ყველით', image: '' },
       { id: 'b3', category: 'ცომეული', name: 'ხაჭაპური მეგრული', price: 20, description: 'ორმაგი ყველითა და სულგუნით გამომცხვარი მეგრული ხაჭაპური', image: '' },
@@ -428,7 +399,6 @@
       { id: 'b8', category: 'ცომეული', name: 'პიცა პეპერონით', price: 22, description: 'პიკანტური პეპერონითა და გამდნარი მოცარელათი', image: '' },
       { id: 'b9', category: 'ცომეული', name: 'პიცა მარგარიტა', price: 22, description: 'მოცარელა, პომიდვრის სოუსი და სურნელოვანი ბაზილიკი', image: '' },
 
-      // დესერტი, ჩაი, ყავა (10)
       { id: 'd1', category: 'დესერტი, ჩაი, ყავა', name: 'ამერიკანო', price: 6, description: 'ახლად დაფქული ყავის კლასიკური ამერიკანო', image: '' },
       { id: 'd2', category: 'დესერტი, ჩაი, ყავა', name: 'კაპუჩინო', price: 8, description: 'ესპრესო ჰაეროვანი რძის ქაფით', image: '' },
       { id: 'd3', category: 'დესერტი, ჩაი, ყავა', name: 'ყავა თურქული', price: 4, description: 'ტრადიციული წესით მოდუღებული ნალექიანი ყავა', image: '' },
@@ -440,7 +410,6 @@
       { id: 'd9', category: 'დესერტი, ჩაი, ყავა', name: 'ხილის ასორტი', price: 35, description: 'მრავალფეროვანი სეზონური ხილის თეფში', image: '' },
       { id: 'd10', category: 'დესერტი, ჩაი, ყავა', name: 'ნაყინი', price: 8, description: 'ნაყინის ბურთულები ტოპინგით', image: '' },
 
-      // უალკოჰოლო სასმელები (8)
       { id: 'dr1', category: 'უალკოჰოლო სასმელები', name: 'კოკა-კოლა', price: 3.5, description: 'გაზიანი გამაგრილებელი სასმელი (0.33 ლ.)', image: '' },
       { id: 'dr2', category: 'უალკოჰოლო სასმელები', name: 'ფანტა', price: 3.5, description: 'ფორთოხლის გაზიანი სასმელი (0.33 ლ.)', image: '' },
       { id: 'dr3', category: 'უალკოჰოლო სასმელები', name: 'ლიმონათი ზედაზენი', price: 3.7, description: 'ქართული ტრადიციული ლიმონათი (0.5 ლ.)', image: '' },
@@ -451,14 +420,12 @@
       { id: 'dr8', category: 'უალკოჰოლო სასმელები', name: 'ნაბეღლავი', price: 3.5, description: 'მინერალური წყალი „ნაბეღლავი“ (0.5 ლ.)', image: '' }
     ];
 
-    // State
     let menuItems = JSON.parse(localStorage.getItem('qch_menu_v1')) || [...DEFAULT_MENU];
     let cart = JSON.parse(localStorage.getItem('qch_cart_v1')) || {};
     let activeCategory = 'ყველა';
     let scriptUrl = localStorage.getItem('qch_script_url') || DEFAULT_SCRIPT_URL;
     let isAdminLoggedIn = false;
 
-    // Initialize
     document.addEventListener('DOMContentLoaded', () => {
       if (!localStorage.getItem('qch_script_url') && DEFAULT_SCRIPT_URL) {
         localStorage.setItem('qch_script_url', DEFAULT_SCRIPT_URL);
@@ -468,7 +435,6 @@
       updateCartUI();
       lucide.createIcons();
 
-      // ავტომატური ჩატვირთვა Google Sheet-იდან გახსნისას
       if (scriptUrl) {
         loadFromGoogleSheets(false);
       }
@@ -478,7 +444,6 @@
       return Number(num).toFixed(2) + ' ₾';
     }
 
-    // Categories
     function renderCategories() {
       const container = document.getElementById('categoryTabs');
       container.innerHTML = CATEGORIES.map(cat => {
@@ -504,7 +469,6 @@
       renderMenu();
     }
 
-    // Menu Rendering
     function renderMenu() {
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
       const container = document.getElementById('menuContainer');
@@ -612,7 +576,6 @@
       `;
     }
 
-    // Cart Actions
     function changeQty(id, delta) {
       const current = cart[id] || 0;
       const next = Math.max(0, current + delta);
@@ -670,7 +633,6 @@
     function updateCartUI() {
       const { totalCount, totalPrice, entries } = getCartSummary();
 
-      // Header badge
       const badge = document.getElementById('headerBadge');
       if (totalCount > 0) {
         badge.textContent = totalCount;
@@ -679,7 +641,6 @@
         badge.classList.add('hidden');
       }
 
-      // Floating bottom bar
       const floatingBar = document.getElementById('floatingBar');
       if (totalCount > 0) {
         document.getElementById('floatingCount').textContent = totalCount;
@@ -689,7 +650,6 @@
         floatingBar.classList.add('hidden');
       }
 
-      // Cart Drawer List
       const listEl = document.getElementById('cartItemsList');
       const footerEl = document.getElementById('cartFooter');
       document.getElementById('cartTotalAmount').textContent = formatPrice(totalPrice);
@@ -742,7 +702,6 @@
       document.getElementById('cartModal').classList.add('hidden');
     }
 
-    // Waiter Receipt
     function openWaiterReceipt() {
       const { totalPrice, entries } = getCartSummary();
       if (entries.length === 0) return;
@@ -796,8 +755,7 @@
       lines.push('-------------------------');
       lines.push(`სულ ჯამი: ${formatPrice(totalPrice)}`);
 
-      navigator.clipboard.writeText(lines.join('
-')).then(() => {
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
         const btn = document.getElementById('copyBtnText');
         btn.textContent = 'დაკოპირდა!';
         setTimeout(() => btn.textContent = 'კოპირება', 2000);
@@ -811,7 +769,6 @@
       closeWaiterReceipt();
     }
 
-    // Admin Panel Functions
     function openAdminModal() {
       document.getElementById('adminModal').classList.remove('hidden');
       if (isAdminLoggedIn) {
@@ -958,7 +915,6 @@
       setAdminStatus('კერძი წაიშალა');
     }
 
-    // Image Upload to Google Drive via Apps Script
     function handleImageUpload(dishId, inputEl) {
       const file = inputEl.files[0];
       if (!file) return;
@@ -997,7 +953,6 @@
       reader.readAsDataURL(file);
     }
 
-    // Sync Menu to Google Sheets
     async function syncToGoogleSheets() {
       if (!scriptUrl) {
         alert('ჩასვით Google Apps Script Web App URL!');
@@ -1028,7 +983,6 @@
       }
     }
 
-    // Load Menu from Google Sheets
     async function loadFromGoogleSheets(isManual = false) {
       if (!scriptUrl) return;
       if (isManual) setAdminStatus('იტვირთება Google Sheet-იდან...');
