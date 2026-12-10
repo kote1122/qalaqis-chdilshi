@@ -314,7 +314,7 @@
   </div>
 
   <script>
-    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxprLqSuPBwe6B2Ykp4ACoKhTeYQP4QRJgHVBdI2NIFWM-f8YAQOZCKBBRLq-7gkzQoPQ/exec';
+    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwW_zXzzMUW9sIh--0Uryl0vJIaPMaKiDyThoSJu9ghXQwF-yHGXgDIvQgWGHMn06Tg1g/exec';
     const ADMIN_PIN = '2026';
 
     const CATEGORIES = [
@@ -426,16 +426,14 @@
     let menuItems = normalizeMenuIds(JSON.parse(localStorage.getItem('qch_menu_v1')) || [...DEFAULT_MENU]);
     let cart = JSON.parse(localStorage.getItem('qch_cart_v1')) || {};
     let activeCategory = 'ყველა';
-    let scriptUrl = localStorage.getItem('qch_script_url_v2') || DEFAULT_SCRIPT_URL;
+    let scriptUrl = DEFAULT_SCRIPT_URL;
     let isAdminLoggedIn = false;
 
     let pendingImages = {};
     let dirtyDishes = {};
 
     document.addEventListener('DOMContentLoaded', () => {
-      if (!localStorage.getItem('qch_script_url_v2') && DEFAULT_SCRIPT_URL) {
-        localStorage.setItem('qch_script_url_v2', DEFAULT_SCRIPT_URL);
-      }
+      localStorage.setItem('qch_script_url_v2', DEFAULT_SCRIPT_URL);
       renderCategories();
       renderMenu();
       updateCartUI();
