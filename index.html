@@ -296,7 +296,7 @@
               <i data-lucide="plus" class="w-4 h-4"></i>
               <span>ახალი კერძი</span>
             </button>
-            <span id="adminStatusMsg" class="text-xs text-amber-400 ml-auto"></span>
+            <span id="adminStatusMsg" class="text-xs font-medium text-amber-400 ml-auto"></span>
           </div>
         </div>
 
@@ -817,7 +817,7 @@
     function setAdminStatus(msg, isError = false) {
       const el = document.getElementById('adminStatusMsg');
       el.textContent = msg;
-      el.className = `text-xs ml-auto ${isError ? 'text-red-400' : 'text-amber-400'}`;
+      el.className = `text-xs font-medium ml-auto ${isError ? 'text-red-400' : 'text-amber-400'}`;
     }
 
     function renderAdminList() {
@@ -861,13 +861,13 @@
               </label>
 
               ${hasPendingChanges ? `
-                <button id="save_dish_btn_${item.id}" onclick="saveOnlyThisDish('${item.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-obsidian font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-md shadow-emerald-500/20">
+                <button type="button" id="save_dish_btn_${item.id}" onclick="saveOnlyThisDish('${item.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-obsidian font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-md shadow-emerald-500/20">
                   <i data-lucide="check" class="w-3.5 h-3.5"></i>
                   <span>${hasPendingPhoto ? 'ფოტოს შენახვა' : 'შენახვა'}</span>
                 </button>
               ` : ''}
 
-              <button onclick="deleteDish('${item.id}')" class="p-1.5 rounded-lg bg-red-950/50 hover:bg-red-900/60 text-red-400 border border-red-800/40" title="წაშლა">
+              <button type="button" onclick="deleteDish('${item.id}')" class="p-1.5 rounded-lg bg-red-950/50 hover:bg-red-900/60 text-red-400 border border-red-800/40" title="წაშლა">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
@@ -902,31 +902,63 @@
       }
     }
 
-    function handleImageSelect(dishId, inputEl) {
+    // ფოტოს ავტომატური შეკუმშვა (მაქს. 1000px სიგანე), რომ სწრაფად აიტვირთოს
+    function compressImageFile(file, maxWidth = 1000, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('ფაილის წაკითხვა ვერ მოხერხდა'));
+        reader.onload = function(event) {
+          const img = new Image();
+          img.onerror = () => reject(new Error('სურათის ფორმატი არასწორია'));
+          img.onload = function() {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({
+              base64: compressedDataUrl,
+              mimeType: 'image/jpeg',
+              fileName: file.name.replace(/\.[^/.]+$/, '') + '.jpg'
+            });
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleImageSelect(dishId, inputEl) {
       const file = inputEl.files[0];
       if (!file) return;
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        pendingImages[dishId] = {
-          base64: e.target.result,
-          mimeType: file.type,
-          fileName: file.name
-        };
+      setAdminStatus('ფოტო მზადდება ასატვირთად...');
+      try {
+        const compressed = await compressImageFile(file);
+        pendingImages[dishId] = compressed;
         dirtyDishes[dishId] = true;
         renderAdminList();
+        setAdminStatus('ფოტო მზადაა — დააჭირეთ მწვანე ღილაკს „ფოტოს შენახვა“!');
         const statusEl = document.getElementById('dish_status_' + dishId);
         if (statusEl) {
-          statusEl.textContent = 'ფოტო არჩეულია — დააჭირეთ „ფოტოს შენახვა“ მხოლოდ ამ კერძის შესანახად.';
+          statusEl.textContent = 'ფოტო მზადაა — დააჭირეთ „ფოტოს შენახვა“ მხოლოდ ამ კერძის შესანახად.';
           statusEl.classList.remove('hidden');
         }
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        setAdminStatus('შეცდომა: ' + err.message, true);
+      }
     }
 
     async function saveOnlyThisDish(dishId) {
       if (!scriptUrl) {
-        alert('ჯერ მიუთითეთ Google Apps Script URL!');
+        setAdminStatus('შეცდომა: Web App URL მითითებული არ არის!', true);
         return;
       }
 
@@ -943,8 +975,9 @@
 
       try {
         if (pendingImages[dishId]) {
+          setAdminStatus(`იტვირთება „${dish.name}“-ის ფოტო...`);
           if (statusEl) {
-            statusEl.textContent = 'იტვირთება ამ კერძის ფოტო Drive-ში და ინახება ცხრილში...';
+            statusEl.textContent = 'იტვირთება ფოტო Drive-ში და ინახება ცხრილში...';
             statusEl.className = 'text-[11px] text-amber-400';
             statusEl.classList.remove('hidden');
           }
@@ -952,6 +985,7 @@
           const imgData = pendingImages[dishId];
           const res = await fetch(scriptUrl, {
             method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               action: 'uploadSingleDishPhoto',
               base64: imgData.base64,
@@ -960,7 +994,13 @@
               dish: dish
             })
           });
-          const data = await res.json();
+          const text = await res.text();
+          let data;
+          try {
+            data = JSON.parse(text);
+          } catch (e) {
+            throw new Error('Apps Script-მა შეცდომა დააბრუნა — შეამოწმეთ Deploy New version');
+          }
 
           if (data.status === 'success' && data.imageUrl) {
             menuItems[idx].image = data.imageUrl;
@@ -970,13 +1010,15 @@
             renderMenu();
             updateCartUI();
             renderAdminList();
-            setAdminStatus(`„${dish.name}“-ის ფოტო აიტვირთა და შეინახა!`);
+            setAdminStatus(`„${dish.name}“-ის ფოტო წარმატებით აიტვირთა და შეინახა!`);
           } else {
             throw new Error(data.message || 'ფოტო ვერ აიტვირთა');
           }
         } else {
+          setAdminStatus(`ინახება „${dish.name}“...`);
           const res = await fetch(scriptUrl, {
             method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               action: 'saveSingleDish',
               dish: dish
@@ -999,8 +1041,10 @@
           btn.disabled = false;
           btn.innerHTML = '<span>ფოტოს შენახვა</span>';
         }
+        const errMsg = 'შეცდომა: ' + err.message;
+        setAdminStatus(errMsg, true);
         if (statusEl) {
-          statusEl.textContent = 'შეცდომა: ' + err.message;
+          statusEl.textContent = errMsg;
           statusEl.className = 'text-[11px] text-red-400';
           statusEl.classList.remove('hidden');
         }
@@ -1039,6 +1083,7 @@
       if (scriptUrl) {
         fetch(scriptUrl, {
           method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'syncMenu', items: menuItems })
         });
       }
