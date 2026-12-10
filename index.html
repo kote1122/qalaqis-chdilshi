@@ -318,7 +318,7 @@
   </div>
 
   <script>
-    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzkAPr9Sq2iOQM8aQ-BHwA8_7I_3wD4L_tTfvgL5KKLYRvTIab00e4sMtH1iuz0RiMcaQ/exec';
+    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxprLqSuPBwe6B2Ykp4ACoKhTeYQP4QRJgHVBdI2NIFWM-f8YAQOZCKBBRLq-7gkzQoPQ/exec';
     const ADMIN_PIN = '2026';
 
     const CATEGORIES = [
@@ -423,12 +423,12 @@
     let menuItems = JSON.parse(localStorage.getItem('qch_menu_v1')) || [...DEFAULT_MENU];
     let cart = JSON.parse(localStorage.getItem('qch_cart_v1')) || {};
     let activeCategory = 'ყველა';
-    let scriptUrl = localStorage.getItem('qch_script_url') || DEFAULT_SCRIPT_URL;
+    let scriptUrl = localStorage.getItem('qch_script_url_v2') || DEFAULT_SCRIPT_URL;
     let isAdminLoggedIn = false;
 
     document.addEventListener('DOMContentLoaded', () => {
-      if (!localStorage.getItem('qch_script_url') && DEFAULT_SCRIPT_URL) {
-        localStorage.setItem('qch_script_url', DEFAULT_SCRIPT_URL);
+      if (!localStorage.getItem('qch_script_url_v2') && DEFAULT_SCRIPT_URL) {
+        localStorage.setItem('qch_script_url_v2', DEFAULT_SCRIPT_URL);
       }
       renderCategories();
       renderMenu();
@@ -811,7 +811,7 @@
     function saveScriptUrl() {
       const val = document.getElementById('appsScriptUrlInput').value.trim();
       scriptUrl = val;
-      localStorage.setItem('qch_script_url', val);
+      localStorage.setItem('qch_script_url_v2', val);
       setAdminStatus('Web App URL შენახულია!');
     }
 
