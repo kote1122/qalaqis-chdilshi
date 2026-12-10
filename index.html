@@ -1,343 +1,112 @@
-Skip to content
-kote1122
-qalaqis-chdilshi
-Repository navigation
-Code
-Issues
-Pull requests
-Agents
-Actions
-Projects
-Wiki
-Security and quality
-Insights
-Settings
-Commit d189659
-kote1122
-kote1122
-authored
-6 minutes ago
-·
-·
-Verified
-Update index.html
-main
-1 parent 
-8804ee9
- commit 
-d189659
-1 file changed
+const SHEET_NAME = 'Menu';
+const FOLDER_NAME = 'QalaqisChrdilshi_Photos';
 
-+148
--49
-Lines changed: 148 additions & 49 deletions
-File tree
-Filter files…
-index.html
-Search within code
- 
-Customizable line height
-The default line height has been increased for improved accessibility. You can choose to enable a more compact line height from the view settings menu.
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
+  const data = sheet.getDataRange().getValues();
+  
+  if (data.length <= 1) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'success', items: [] }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 
-‎index.html‎
-+148
--49
-Lines changed: 148 additions & 49 deletions
-Original file line number	Diff line number	Diff line change
-@@ -290,28 +290,28 @@
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button onclick="syncToGoogleSheets()" id="pushBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian text-xs font-bold transition flex items-center gap-1.5">
-              <i data-lucide="cloud-upload" class="w-4 h-4"></i>
-              <span>მენიუს ატვირთვა / შენახვა Google Sheet-ში</span>
-              <span>მთლიანი მენიუს შენახვა Google Sheet-ში</span>
-            </button>
-            <button onclick="loadFromGoogleSheets(true)" id="pullBtn" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-400 text-xs font-semibold transition flex items-center gap-1.5">
-              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-              <span>განახლება Google Sheet-იდან</span>
-            </button>
-            <button onclick="addNewDishRow()" class="px-4 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 hover:bg-emerald-600/30 text-emerald-300 text-xs font-semibold transition flex items-center gap-1.5">
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              <span>ახალი კერძი</span>
-            </button>
-            <span id="adminStatusMsg" class="text-xs text-amber-400 ml-auto"></span>
-          </div>
-        </div>
+  const items = [];
+  for (let i = 1; i < data.length; i++) {
+    const row = data[i];
+    if (!row[0] && !row[2]) continue;
+    items.push({
+      id: String(row[0]),
+      category: String(row[1]),
+      name: String(row[2]),
+      price: Number(row[3]) || 0,
+      description: String(row[4] || ''),
+      image: String(row[5] || '')
+    });
+  }
 
-        <div class="px-5 py-3 border-b border-stone-800 flex flex-col sm:flex-row gap-2.5 bg-espresso">
-          <input type="text" id="adminSearchInput" oninput="renderAdminList()" placeholder="კერძის ძიება რედაქტირებისთვის..." class="flex-1 bg-obsidian border border-stone-700 rounded-lg px-3 py-1.5 text-xs text-stone-100 outline-none" />
-          <select id="adminCategoryFilter" onchange="renderAdminList()" class="bg-obsidian border border-stone-700 rounded-lg px-3 py-1.5 text-xs text-stone-100 outline-none">
-            <option value="ყველა">ყველა განყოფილება</option>
-          </select>
-        </div>
+  return ContentService.createTextOutput(JSON.stringify({ status: 'success', items: items }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
 
-        <div id="adminItemsContainer" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3"></div>
-      </div>
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
 
-    </div>
-@@ -426,6 +426,11 @@
-    let scriptUrl = localStorage.getItem('qch_script_url_v2') || DEFAULT_SCRIPT_URL;
-    let isAdminLoggedIn = false;
+    // 1. მხოლოდ ერთი კერძის ფოტოს ატვირთვა და მისი სტრიქონის განახლება
+    if (payload.action === 'uploadSingleDishPhoto') {
+      const folder = getOrCreateFolder(FOLDER_NAME);
+      const base64Data = payload.base64.split(',')[1];
+      const decoded = Utilities.base64Decode(base64Data);
+      const blob = Utilities.newBlob(decoded, payload.mimeType, payload.fileName);
+      const file = folder.createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      
+      // პირდაპირი ბმული, რომელიც საიტზე არ იბლოკება
+      const imageUrl = 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1000';
+      
+      const dish = payload.dish;
+      dish.image = imageUrl;
+      upsertSingleDish(sheet, dish);
 
-    // არჩეული, მაგრამ ჯერ შეუნახავი ფოტოების დროებითი საცავი
-    let pendingImages = {};
-    // მონიშნული შეუნახავი ცვლილებები თითოეული კერძისთვის
-    let dirtyDishes = {};
-    document.addEventListener('DOMContentLoaded', () => {
-      if (!localStorage.getItem('qch_script_url_v2') && DEFAULT_SCRIPT_URL) {
-        localStorage.setItem('qch_script_url_v2', DEFAULT_SCRIPT_URL);
-@@ -832,8 +837,12 @@
-        return mCat && mQ;
-      });
-
-      container.innerHTML = filtered.map(item => `
-        <div class="bg-obsidian border border-stone-800 rounded-xl p-4 space-y-3">
-      container.innerHTML = filtered.map(item => {
-        const hasPending = Boolean(pendingImages[item.id] || dirtyDishes[item.id]);
-        const previewSrc = pendingImages[item.id] ? pendingImages[item.id].base64 : item.image;
-        return `
-        <div class="bg-obsidian border ${hasPending ? 'border-emerald-500/60 shadow-md shadow-emerald-950/30' : 'border-stone-800'} rounded-xl p-4 space-y-3 transition">
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-            <div class="sm:col-span-4">
-              <label class="text-[11px] text-stone-500 block mb-1">კერძის დასახელება</label>
-@@ -853,8 +862,16 @@
-              <label class="cursor-pointer bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
-                <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
-                <span>ფოტო</span>
-                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload('${item.id}', this)" />
-                <input type="file" accept="image/*" class="hidden" onchange="handleImageSelect('${item.id}', this)" />
-              </label>
-              ${hasPending ? `
-                <button id="save_dish_btn_${item.id}" onclick="saveSingleDish('${item.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-obsidian font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-md shadow-emerald-500/20">
-                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                  <span>შენახვა</span>
-                </button>
-              ` : ''}
-              <button onclick="deleteDish('${item.id}')" class="p-1.5 rounded-lg bg-red-950/50 hover:bg-red-900/60 text-red-400 border border-red-800/40" title="წაშლა">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-@@ -866,12 +883,14 @@
-              <input type="text" value="${item.description || ''}" placeholder="მოკლე აღწერა..." onchange="updateDishField('${item.id}', 'description', this.value)" class="w-full bg-espresso border border-stone-800 rounded-lg px-2.5 py-1.5 text-xs text-stone-300 outline-none" />
-            </div>
-            <div class="flex items-center gap-2">
-              <input type="text" id="img_input_${item.id}" value="${item.image || ''}" placeholder="ფოტოს ბმული (URL)..." onchange="updateDishField('${item.id}', 'image', this.value)" class="flex-1 bg-espresso border border-stone-800 rounded-lg px-2.5 py-1.5 text-xs text-stone-400 outline-none" />
-              ${item.image ? `<img src="${item.image}" class="w-8 h-8 rounded object-cover border border-stone-700 shrink-0" />` : ''}
-              <input type="text" id="img_input_${item.id}" value="${pendingImages[item.id] ? 'არჩეულია: ' + pendingImages[item.id].fileName : (item.image || '')}" placeholder="ფოტოს ბმული (URL)..." onchange="updateDishField('${item.id}', 'image', this.value)" class="flex-1 bg-espresso border border-stone-800 rounded-lg px-2.5 py-1.5 text-xs ${pendingImages[item.id] ? 'text-emerald-300 font-medium' : 'text-stone-400'} outline-none" />
-              ${previewSrc ? `<img src="${previewSrc}" class="w-9 h-9 rounded object-cover border ${pendingImages[item.id] ? 'border-emerald-400' : 'border-stone-700'} shrink-0" />` : ''}
-            </div>
-          </div>
-          <div id="dish_status_${item.id}" class="text-[11px] text-emerald-400 hidden"></div>
-        </div>
-      `).join('');
-      `;
-      }).join('');
-
-      lucide.createIcons();
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'success',
+        imageUrl: imageUrl
+      })).setMimeType(ContentService.MimeType.JSON);
     }
-@@ -880,77 +899,153 @@
-      const idx = menuItems.findIndex(i => i.id === id);
-      if (idx !== -1) {
-        menuItems[idx][field] = value;
-        dirtyDishes[id] = true;
-        localStorage.setItem('qch_menu_v1', JSON.stringify(menuItems));
-        renderMenu();
-        updateCartUI();
-        setAdminStatus('ცვლილება შენახულია ლოკალურად (დააჭირეთ Google Sheet-ში შენახვას)');
-        renderAdminList();
+
+    // 2. მხოლოდ ერთი კერძის ტექსტის/ფასის განახლება ფოტოს გარეშე
+    if (payload.action === 'saveSingleDish') {
+      upsertSingleDish(sheet, payload.dish);
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'success'
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 3. მთლიანი მენიუს სინქრონიზაცია (საჭიროების შემთხვევაში)
+    if (payload.action === 'syncMenu') {
+      const items = payload.items || [];
+      sheet.clearContents();
+      sheet.appendRow(['id', 'category', 'name', 'price', 'description', 'image']);
+      if (items.length > 0) {
+        const rows = items.map(it => [it.id, it.category, it.name, it.price, it.description || '', it.image || '']);
+        sheet.getRange(2, 1, rows.length, 6).setValues(rows);
       }
-    }
-    // ფოტოს არჩევისას აჩენს "შენახვა" ღილაკს და წინასწარ ფოტოს
-    function handleImageSelect(dishId, inputEl) {
-      const file = inputEl.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        pendingImages[dishId] = {
-          base64: e.target.result,
-          mimeType: file.type,
-          fileName: file.name
-        };
-        dirtyDishes[dishId] = true;
-        renderAdminList();
-        const statusEl = document.getElementById('dish_status_' + dishId);
-        if (statusEl) {
-          statusEl.textContent = 'ფოტო არჩეულია — დააჭირეთ მწვანე ღილაკს „შენახვა“!';
-          statusEl.classList.remove('hidden');
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-    // კონკრეტული კერძის ფოტოს Drive-ში ატვირთვა + Google Sheet-ში პირდაპირი შენახვა
-    async function saveSingleDish(dishId) {
-      if (!scriptUrl) {
-        alert('ჯერ მიუთითეთ Google Apps Script URL!');
-        return;
-      }
-      const btn = document.getElementById('save_dish_btn_' + dishId);
-      const statusEl = document.getElementById('dish_status_' + dishId);
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<span>ინახება...</span>';
-      }
-      try {
-        // 1. თუ ამ კერძს აქვს ახალი ფოტო ასატვირთი, ჯერ ავტვირთოთ Drive-ში
-        if (pendingImages[dishId]) {
-          if (statusEl) {
-            statusEl.textContent = '1/2 ფოტო იტვირთება Google Drive-ში...';
-            statusEl.className = 'text-[11px] text-amber-400';
-            statusEl.classList.remove('hidden');
-          }
-          const imgData = pendingImages[dishId];
-          const uploadRes = await fetch(scriptUrl, {
-            method: 'POST',
-            body: JSON.stringify({
-              action: 'uploadImage',
-              base64: imgData.base64,
-              mimeType: imgData.mimeType,
-              fileName: dishId + '_' + imgData.fileName
-            })
-          });
-          const uploadJson = await uploadRes.json();
-          if (uploadJson.status === 'success' && uploadJson.imageUrl) {
-            const idx = menuItems.findIndex(i => i.id === dishId);
-            if (idx !== -1) {
-              menuItems[idx].image = uploadJson.imageUrl;
-            }
-            delete pendingImages[dishId];
-          } else {
-            throw new Error(uploadJson.message || 'ფოტო ვერ აიტვირთა Drive-ში');
-          }
-        }
-        // 2. პირდაპირ შევინახოთ განახლებული მენიუ Google Sheet-ში
-        if (statusEl) {
-          statusEl.textContent = '2/2 ინახება Google Sheet-ში...';
-          statusEl.className = 'text-[11px] text-amber-400';
-          statusEl.classList.remove('hidden');
-        }
-        const syncRes = await fetch(scriptUrl, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'syncMenu',
-            items: menuItems
-          })
-        });
-        const syncJson = await syncRes.json();
-        if (syncJson.status === 'success') {
-          delete dirtyDishes[dishId];
-          localStorage.setItem('qch_menu_v1', JSON.stringify(menuItems));
-          renderMenu();
-          updateCartUI();
-          renderAdminList();
-          setAdminStatus('კერძი და ფოტო წარმატებით შეინახა Google Sheet-ში!');
-        } else {
-          throw new Error(syncJson.message || 'Google Sheet-ში შენახვა ვერ მოხერხდა');
-        }
-      } catch (err) {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = '<span>შენახვა</span>';
-        }
-        if (statusEl) {
-          statusEl.textContent = 'შეცდომა: ' + err.message;
-          statusEl.className = 'text-[11px] text-red-400';
-          statusEl.classList.remove('hidden');
-        }
-        setAdminStatus('შეცდომა: ' + err.message, true);
-      }
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'success',
+        count: items.length
+      })).setMimeType(ContentService.MimeType.JSON);
     }
 
-    function addNewDishRow() {
-      const newId = 'dish_' + Date.now();
-      const newDish = {
-        id: 'dish_' + Date.now(),
-        id: newId,
-        category: CATEGORIES[1],
-        name: 'ახალი კერძი',
-        price: 10,
-        description: '',
-        image: ''
-      };
-      menuItems.unshift(newDish);
-      dirtyDishes[newId] = true;
-      localStorage.setItem('qch_menu_v1', JSON.stringify(menuItems));
-      renderAdminList();
-      renderMenu();
-      setAdminStatus('დაემატა ახალი კერძი სიის თავში');
-      setAdminStatus('დაემატა ახალი კერძი — შეავსეთ და დააჭირეთ „შენახვა“');
-    }
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'Unknown action' }))
+      .setMimeType(ContentService.MimeType.JSON);
 
-    function deleteDish(id) {
-      if (!confirm('ნამდვილად გსურთ ამ კერძის წაშლა?')) return;
-      menuItems = menuItems.filter(i => i.id !== id);
-      delete cart[id];
-      delete pendingImages[id];
-      delete dirtyDishes[id];
-      localStorage.setItem('qch_menu_v1', JSON.stringify(menuItems));
-      saveCart();
-      renderAdminList();
-      renderMenu();
-      updateCartUI();
-      setAdminStatus('კერძი წაიშალა');
-    }
-    function handleImageUpload(dishId, inputEl) {
-      const file = inputEl.files[0];
-      if (!file) return;
-      if (!scriptUrl) {
-        alert('ჯერ მიუთითეთ Google Apps Script URL!');
-        return;
-      }
-      setAdminStatus('ფოტო იტვირთება Google Drive-ში...');
-      const reader = new FileReader();
-      reader.onload = async function(e) {
-        const base64Data = e.target.result;
-        try {
-          const response = await fetch(scriptUrl, {
-            method: 'POST',
-            body: JSON.stringify({
-              action: 'uploadImage',
-              base64: base64Data,
-              mimeType: file.type,
-              fileName: dishId + '_' + file.name
-            })
-          });
-          const result = await response.json();
-          if (result.status === 'success' && result.imageUrl) {
-            updateDishField(dishId, 'image', result.imageUrl);
-            renderAdminList();
-            setAdminStatus('ფოტო აიტვირთა Drive-ში! ახლა დააჭირეთ „შენახვა Google Sheet-ში“.');
-          } else {
-            setAdminStatus('ფოტოს ატვირთვის შეცდომა: ' + (result.message || ''), true);
-          }
-        } catch (err) {
-          setAdminStatus('კავშირის შეცდომა ფოტოს ატვირთვისას', true);
-        }
-      };
-      reader.readAsDataURL(file);
-      syncToGoogleSheets();
-    }
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
 
-    async function syncToGoogleSheets() {
-@@ -972,6 +1067,8 @@
-        });
-        const res = await response.json();
-        if (res.status === 'success') {
-          dirtyDishes = {};
-          renderAdminList();
-          setAdminStatus(`წარმატებით შეინახა ${res.count} კერძი Google Sheet-ში!`);
-        } else {
-          setAdminStatus('შეცდომა: ' + (res.message || 'ვერ მოხერხდა'), true);
-@@ -992,6 +1089,8 @@
-        const res = await response.json();
-        if (res.status === 'success' && Array.isArray(res.items) && res.items.length > 0) {
-          menuItems = res.items;
-          pendingImages = {};
-          dirtyDishes = {};
-          localStorage.setItem('qch_menu_v1', JSON.stringify(menuItems));
-          renderMenu();
-          updateCartUI();
-0 commit comments
-Comments
-0
- (0)
-Comment
-You're not receiving notifications from this thread.
+function upsertSingleDish(sheet, dish) {
+  const data = sheet.getDataRange().getValues();
+  if (data.length === 0) {
+    sheet.appendRow(['id', 'category', 'name', 'price', 'description', 'image']);
+  }
+  const updatedData = sheet.getDataRange().getValues();
+  for (let i = 1; i < updatedData.length; i++) {
+    if (String(updatedData[i][0]) === String(dish.id)) {
+      sheet.getRange(i + 1, 1, 1, 6).setValues([[
+        dish.id, dish.category, dish.name, dish.price, dish.description || '', dish.image || ''
+      ]]);
+      return;
+    }
+  }
+  sheet.appendRow([dish.id, dish.category, dish.name, dish.price, dish.description || '', dish.image || '']);
+}
 
+function getOrCreateFolder(name) {
+  const folders = DriveApp.getFoldersByName(name);
+  return folders.hasNext() ? folders.next() : DriveApp.createFolder(name);
+}
